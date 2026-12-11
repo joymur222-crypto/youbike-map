@@ -110,9 +110,9 @@ body.nav .nbar,body.nav .nfoot{display:flex}
 <p class="hint" id="peakhint"></p>
 <label class="sw2"><span>顯示最短路線</span><input type="checkbox" id="showShort" checked><i></i></label>
 <div class="presets" id="presets">
-<button data-p="stop" aria-pressed="false"><b>少停優先</b><small>少紅綠燈</small></button>
-<button data-p="bal" aria-pressed="true"><b>平衡</b><small>時間＋舒適</small></button>
-<button data-p="com" aria-pressed="false"><b>安心優先</b><small>車道多、車少</small></button>
+<button data-p="stop" aria-pressed="false"><b>順暢優先</b><small>少等紅燈</small></button>
+<button data-p="bal" aria-pressed="true"><b>平衡</b><small>時間＋安全</small></button>
+<button data-p="com" aria-pressed="false"><b>安全優先</b><small>多走自行車道</small></button>
 </div>
 <button class="go" id="go">規劃路線</button>
 <p class="hint" id="msg">輸入地點，或直接點地圖：第一下是起點，第二下是終點。之後再點地圖，可以選「從這裡出發」或「到這裡」。</p>
@@ -331,7 +331,7 @@ function render(){const gs=routes[0].st,ss=routes[1]?routes[1].st:null;let pill=
  <div class="rh"><span class="rn"><span class="swc" style="background:${r.kind==='short'?'#5b6873':'var(--yb)'}"></span>${r.name} <small style="font-weight:400;color:var(--mute)">${r.sub}</small></span>${routes.length>1&&r.st.min===best?'<span class="tag">最快</span>':''}</div>
  <div class="time">${Math.round(r.st.tot)}<small> 分鐘${Y?'（含步行）':''}</small></div>${tl(r)}
  <div class="facts"><span>${r.st.km.toFixed(1)} km</span><span>${r.st.j} 個號誌路口${r.st.left?'（左轉 '+r.st.left+'）':''}</span><span>預估等燈 ${r.st.wait<1?'不到 1':Math.round(r.st.wait)} 分</span></div>
- ${m('舒適度',r.st.c)}${m('順暢度',r.st.f)}<div class="via">經 ${r.st.roads.slice(0,8).map(esc).join(' → ')||'巷弄'}</div></div>`).join('')+`<button class="navgo" id="navGo">開始導航</button><button class="navsim" id="navSim">在電腦上模擬騎一次</button>`;$('navGo').onclick=()=>startNav(false);$('navSim').onclick=()=>startNav(true);draw()}
+ ${m('安全度',r.st.c)}${m('順暢度',r.st.f)}<div class="via">經 ${r.st.roads.slice(0,8).map(esc).join(' → ')||'巷弄'}</div></div>`).join('')+`<button class="navgo" id="navGo">開始導航</button><button class="navsim" id="navSim">在電腦上模擬騎一次</button>`;$('navGo').onclick=()=>startNav(false);$('navSim').onclick=()=>startNav(true);draw()}
 $('out').addEventListener('click',e=>{const el=e.target.closest('.route');if(!el)return;sel=+el.dataset.i;render()});
 setupSearch($('from'),$('sFrom'),(c,n)=>setPt('A',c,n),()=>B);setupSearch($('to'),$('sTo'),(c,n)=>setPt('B',c,n),()=>A);
 $('swap').onclick=()=>{const a=A,b=B;A=null;B=null;if(mA)mA.remove();if(mB)mB.remove();mA=mB=null;$('from').value='';$('to').value='';if(b)setPt('A',b.ll,b.label);if(a)setPt('B',a.ll,a.label)};
