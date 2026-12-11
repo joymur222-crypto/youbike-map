@@ -117,7 +117,7 @@ body.nav .nbar,body.nav .nfoot{display:flex}
 <button class="go" id="go">規劃路線</button>
 <p class="hint" id="msg">輸入地點，或直接點地圖：第一下是起點，第二下是終點。之後再點地圖，可以選「從這裡出發」或「到這裡」。</p>
 <div id="out"></div>
-<p class="note">資料：OpenStreetMap 路網與號誌（大安區），分數為試算。地圖：OpenFreeMap。地點：OpenStreetMap、臺北市 YouBike 開放資料，找不到時用 Photon 網路搜尋。預估時間＝騎乘時間（舒適度越高騎越快，12 到 18 km/h）＋號誌路口的預估等待：依大路小路和直行、右轉、左轉（兩段式）估算，尖峰照算、離峰約七折、深夜約四五折。等待秒數是依台北市公開資訊推估，不是真實號誌時制。</p>
+<p class="note">資料：OpenStreetMap 路網與號誌（大安區），分數為試算。地圖：OpenFreeMap。地點：OpenStreetMap、臺北市 YouBike 開放資料，找不到時用 Photon 網路搜尋。預估時間＝騎乘時間（安全度越高騎越快，12 到 18 km/h）＋號誌路口的預估等待：依大路小路和直行、右轉、左轉（兩段式）估算，尖峰照算、離峰約八折、深夜約六折。等待秒數是依台北市公開資訊推估，不是真實號誌時制。</p>
 </section>
 <div id="map">
 <div class="mtools">
@@ -152,7 +152,7 @@ ROADS.forEach((f,i)=>{const cs=f.geometry.coordinates;const a=key(cs[0]),b=key(c
  e.ba=brg(cs[0],cs[1]);e.bb=brg(cs[n-1],cs[n-2]);e.rk=/^(primary|secondary|trunk)/.test(p.highway)?2:/^tertiary/.test(p.highway)?1:0;
  e.j=e.jpk*e.km;(E[a]=E[a]||[]).push(e);(E[b]=E[b]||[]).push(e)});
 /* ---------- signal junctions: expected wait (s) by [own rank][cross rank]; estimates, not official timing ---------- */
-const WAIT=[[11,22,33],[9,16,25],[8,12,20]];
+const WAIT=[[20,40,55],[18,30,45],[15,25,35]];
 const JID={},JE={};
 {const sg=(window.DAAN&&DAAN.signals&&DAAN.signals.features)||[];const cl=Math.cos(25.03*Math.PI/180);
  for(const k in NODES){const c=NODES[k];let best=-1,bd=25;for(const f of sg){const q=f.geometry.coordinates;const d=Math.hypot((c[0]-q[0])*cl*111320,(c[1]-q[1])*110540);if(d<bd){bd=d;best=f.properties.jid}}
@@ -341,8 +341,8 @@ document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{pref=b.da
 $('b3d').onclick=()=>{const on=$('b3d').getAttribute('aria-pressed')!=='true';$('b3d').setAttribute('aria-pressed',on);map.easeTo({pitch:on?50:0,bearing:on?-12:0,duration:600})};
 $('bLayer').onclick=()=>{const on=$('bLayer').getAttribute('aria-pressed')!=='true';$('bLayer').setAttribute('aria-pressed',on);map.setLayoutProperty('score','visibility',on?'visible':'none');$('leg').hidden=!on};
 const pad=n=>String(n).padStart(2,'0');{const d=new Date();$('when').value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`}
-const setPeak=()=>{const v=$('when').value;let pk=false;if(v){const [dd,tt]=v.split('T');const [y,mo,da]=dd.split('-').map(Number);const wd=new Date(y,mo-1,da).getDay();const hr=+tt.split(':')[0];pk=wd>0&&wd<6&&((hr>=7&&hr<9)||(hr>=17&&hr<19));tod=pk?1:(hr>=22||hr<6)?.45:.7}
- peak=pk;$('peakhint').textContent=pk?'平日通勤尖峰：沒有自行車道的大馬路車多，舒適度降一級，等燈照尖峰時制算。':tod<.5?'深夜：等燈時間大約只有尖峰的一半。':'離峰時段：大馬路車流正常，等燈約尖峰的七成。'};
+const setPeak=()=>{const v=$('when').value;let pk=false;if(v){const [dd,tt]=v.split('T');const [y,mo,da]=dd.split('-').map(Number);const wd=new Date(y,mo-1,da).getDay();const hr=+tt.split(':')[0];pk=wd>0&&wd<6&&((hr>=7&&hr<9)||(hr>=17&&hr<19));tod=pk?1:(hr>=22||hr<6)?.6:.8}
+ peak=pk;$('peakhint').textContent=pk?'平日通勤尖峰：沒有自行車道的大馬路車多，安全度降一級，等燈照尖峰時制算。':tod<.7?'深夜：等燈時間約為尖峰的六成。':'離峰時段：大馬路車流正常，等燈約尖峰的八成。'};
 $('when').onchange=()=>{setPeak();plan()};setPeak();
 
 /* ---------- navigation ---------- */
